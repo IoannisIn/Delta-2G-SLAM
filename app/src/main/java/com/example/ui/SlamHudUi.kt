@@ -279,7 +279,16 @@ fun SlamHudUi(
                             fontFamily = FontFamily.Monospace
                         )
                         Text(
-                            text = "SYNC OFFSET: ${telemetry.timeSyncOffsetMs} ms",
+                            text = if (telemetry.isTimeSynced) {
+                                String.format(
+                                    Locale.US,
+                                    "SYNC: RTT %.2f ms | DRIFT %.1f ppm",
+                                    telemetry.timeSyncRttMs,
+                                    telemetry.timeSyncDriftPpm
+                                )
+                            } else {
+                                "SYNC: PENDING"
+                            },
                             color = Color.LightGray,
                             fontSize = 10.sp,
                             fontFamily = FontFamily.Monospace
@@ -886,7 +895,7 @@ fun SettingsBottomSheet(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = "Calibrates hardware clock offset (ΔOffset = ${telemetry.timeSyncOffsetMs} ms) between ESP32 LiDAR packet timestamps and phone IMU/ARCore clock for accurate 3D spatial mapping.",
+                        text = "Synchronizes ESP32 esp_timer_get_time() with Android System.nanoTime(). No UTC/NTP server is used. Initial sync uses multiple low-RTT samples and periodic resync estimates oscillator drift.",
                         color = Color.LightGray,
                         fontSize = 10.sp
                     )
@@ -896,7 +905,7 @@ fun SettingsBottomSheet(
                     Button(
                         onClick = {
                             onTriggerTimeSyncHandshake()
-                            syncSuccessMsg = "Handshake Successful! Offset synchronized."
+                            syncSuccessMsg = "Synchronization requested. Check the status above for the measured RTT/drift."
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FF66)),
                         shape = RoundedCornerShape(8.dp),
@@ -909,7 +918,7 @@ fun SettingsBottomSheet(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("TRIGGER ESP32 TIME SYNC HANDSHAKE", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                        Text("RESYNC ESP32 MONOTONIC TIMER", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                     }
 
                     syncSuccessMsg?.let { msg ->
@@ -1412,7 +1421,7 @@ fun SettingsBottomSheet(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("App Version", color = Color.Gray, fontSize = 11.sp)
-                        Text("v3.0.0-SLAM (500k Cap / 50k Render)", color = Color(0xFF00FF66), fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                        Text("v3.1.0-SLAM (Monotonic Sync / 500k Cap)", color = Color(0xFF00FF66), fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(

@@ -1,7 +1,6 @@
 package com.example.arcore
 
 import android.content.Context
-import android.os.SystemClock
 import android.util.Log
 import com.example.model.TrackingAndConnectionStatus
 import com.example.network.SensorFusionEngine
@@ -153,7 +152,7 @@ class ARCorePoseManager(
             Log.i(TAG, "Simulated 6-DoF Indoor Walking Trajectory active")
 
             while (isActive) {
-                val nowNs = SystemClock.elapsedRealtimeNanos()
+                val nowNs = System.nanoTime()
                 val timeSec = nowNs / 1_000_000_000.0
 
                 val simulatedPose = com.example.model.House3DSimulator.getPhonePoseAtTime(timeSec)

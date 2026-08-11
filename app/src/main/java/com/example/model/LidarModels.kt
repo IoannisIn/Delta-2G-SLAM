@@ -6,7 +6,10 @@ package com.example.model
 data class LidarPoint2D(
     val angleDeg: Float,
     val distanceMeters: Float,
-    val intensity: Float = 1.0f
+    val intensity: Float = 1.0f,
+    // Android-aligned monotonic acquisition time for this individual LiDAR point.
+    // 0L means "use the frame timestamp" for backward compatibility/demo data.
+    val timestampNs: Long = 0L
 )
 
 /**
@@ -161,8 +164,10 @@ data class SlamTelemetry(
     val totalFrames: Int = 0,
     val udpPacketRateHz: Int = 0,
     val timeSyncOffsetMs: Long = 0L,
-    val isTimeSynced: Boolean = true,
-    val timeSyncStatusText: String = "SYNCHRONIZED (ΔOffset: 0 ms)",
+    val timeSyncRttMs: Double = Double.NaN,
+    val timeSyncDriftPpm: Double = 0.0,
+    val isTimeSynced: Boolean = false,
+    val timeSyncStatusText: String = "SYNC PENDING...",
     val currentPositionX: Float = 0.0f,
     val currentPositionY: Float = 0.0f,
     val currentPositionZ: Float = 0.0f,
